@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title>CropSphere | Smart Recommendations</title>
+
+  <link rel="stylesheet" href="/css/crop.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="main-wrapper">
+  
+  <!-- HEADER -->
+  <header class="header" data-aos="fade-down">
+    <h1>Crop<span>Sphere</span></h1>
+    <p>AI-powered soil analysis</p>
+  </header>
+
+  <!-- SOIL INPUT FORM -->
+  <section class="form-container" data-aos="fade-up">
+    <form id="cropForm" class="glass-card">
+      <div class="input-grid">
+
+        <div class="input-group full">
+          <label>Location</label>
+          <select name="district" required>
+            <option value="">Select District</option>
+            <% districts.forEach(d => { %>
+              <option value="<%= d.district %>"><%= d.district %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Nitrogen (N)</label>
+          <input type="number" name="nitrogen" required />
+        </div>
+
+        <div class="input-group">
+          <label>Phosphorus (P)</label>
+          <input type="number" name="phosphorus" required />
+        </div>
+
+        <div class="input-group">
+          <label>Potassium (K)</label>
+          <input type="number" name="potassium" required />
+        </div>
+
+        <div class="input-group">
+          <label>Soil pH</label>
+          <input type="number" step="0.1" name="ph" required />
+        </div>
+
+      </div>
+
+      <button type="submit" class="submit-btn">
+        Analyze Soil Data
+      </button>
+    </form>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="results" style="display:none">
+    <h3 class="section-title">
+      Top 4 Best Matches For Your Soil
+    </h3>
+
+    <div class="columns">
+      
+      <!-- CROPS -->
+      <div class="column">
+        <h3>🌾 Crops</h3>
+        <div class="card-grid" id="cropCards"></div>
+      </div>
+
+      <!-- FRUITS -->
+      <div class="column">
+        <h3>🍎 Fruits</h3>
+        <div class="card-grid" id="fruitCards"></div>
+      </div>
+
+      <!-- VEGETABLES -->
+      <div class="column">
+        <h3>🥕 Vegetables</h3>
+        <div class="card-grid" id="vegetableCards"></div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+<script>
+AOS.init({ duration: 800, once: true });
+
+const form = document.getElementById("cropForm");
+const resultSection = document.querySelector(".results");
+
+const cropCards = document.getElementById("cropCards");
+const fruitCards = document.getElementById("fruitCards");
+const vegetableCards = document.getElementById("vegetableCards");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const formData = new FormData(form);
+  const data = Object.fromEntries(formData);
+
+  const btn = e.submitter;
+  btn.innerText = "Analyzing...";
+
+  try {
+    const res = await fetch("/crop/data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    renderResults(result, data.district);
+
+  } catch (err) {
+    alert("Error: " + err.message);
+  } finally {
+    btn.innerText = "Analyze Soil Data";
+  }
+});
+
+function getMatchClass(percent) {
+  if (percent >= 85) return "high";
+  if (percent >= 65) return "medium";
+  return "low";
+}
+
+function renderColumn(items, container, district) {
+  container.innerHTML = "";
+
+  if (!items || items.length === 0) {
+    container.innerHTML = "<p style='color:#aaa'>No match found</p>";
+    return;
+  }
+
+  const topItems = items.slice(0, 4);
+
+  topItems.forEach(item => {
+    const matchClass = getMatchClass(item.matchPercentage);
+
+    container.innerHTML += `
+      <div class="crop-card" data-aos="zoom-in">
+        <h3>${item.name}</h3>
+        <p>Ideal pH: ${item.minPH} - ${item.maxPH}</p>
+        <p>Ideal NPK: ${item.minN}/${item.minP}/${item.minK}</p>
+        <p>Days to Harvest: ${item.days} days</p>
+
+        <p class="match ${matchClass}">
+          Match: ${item.matchPercentage}%
+        </p>
+
+        <button class="btn-small" onclick="viewGraph('${district}')">
+          View District Price Graph
+        </button>
+      </div>
+    `;
+  });
+}
+
+function renderResults(data, district) {
+  resultSection.style.display = "block";
+
+  renderColumn(data.crops, cropCards, district);
+  renderColumn(data.fruits, fruitCards, district);
+  renderColumn(data.vegetables, vegetableCards, district);
+
+  setTimeout(() => {
+    resultSection.scrollIntoView({ behavior: "smooth" });
+  }, 100);
+}
+
+function viewGraph(district) {
+  window.location.href = "/district/" + district;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrishiSphere | Smart Agriculture Portal</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">Krishi<span>Sphere</span></div>
+    <ul class="nav-links">
+        <li><a href="/weather">Weather</a></li>
+        <li><a href="/crop">Crop Suggestion</a></li>
+        <li><a href="/products">Our Products</a></li>
+
+        <% if (!user) { %>
+            <li><a href="/login" class="nav-btn">Login</a></li>
+        <% } else { %>
+            <li class="profile-menu">
+                <div class="profile-icon">👤</div>
+                <div class="dropdown">
+                    <p>
+                        <strong>
+                            <a href="/profile" style="text-decoration: none; color: inherit;">
+                                <%= user.email %>
+                            </a>
+                        </strong>
+                    </p>
+                    <a href="/logout">Logout</a>
+                </div>
+            </li>
+        <% } %>
+
+    </ul>
+</nav>
+
+<section class="hero">
+    <div class="hero-glass" data-aos="fade-up">
+        <h1>Smart Farming Starts Here</h1>
+        <p>
+            The ultimate digital toolkit for the modern farmer. Get real-time weather updates, 
+            AI-driven crop recommendations, and premium supplies to maximize your yield.
+        </p>
+        <div class="hero-btns">
+            <a href="/crop" class="btn-primary">Get Started</a>
+            <a href="/products" class="btn-secondary">Browse Store</a>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature-container">
+        
+        <a href="/weather" class="card-link">
+            <div class="card">
+                <div class="card-icon">🌦</div>
+                <h2>Live Weather</h2>
+                <p>Check precise local forecasts to plan irrigation, sowing, and harvesting efficiently.</p>
+                <span class="card-btn">Open Forecast →</span>
+            </div>
+        </a>
+
+        <a href="/crop" class="card-link">
+            <div class="card">
+                <div class="card-icon">🌱</div>
+                <h2>Crop Recommendations</h2>
+                <p>Input your soil data to get high-yield crop suggestions specifically for your land.</p>
+                <span class="card-btn">Analyze Soil →</span>
+            </div>
+        </a>
+
+        <a href="/products" class="card-link">
+            <div class="card">
+                <div class="card-icon">🛍</div>
+                <h2>Premium Supplies</h2>
+                <p>Access our curated marketplace of certified seeds, fertilizers, and modern tools.</p>
+                <span class="card-btn">Shop Now →</span>
+            </div>
+        </a>
+
+    </div>
+</section>
+
+</body>
+</html>

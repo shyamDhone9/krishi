@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherSphere | Real-Time Weather</title>
+    <link rel="stylesheet" href="/css/weather.css">
+</head>
+<body>
+
+<div class="weather-container">
+    <header class="weather-header">
+        <h1>Weather<span>Sphere</span></h1>
+        <p>Get the forecast for your current city</p>
+    </header>
+
+    <div class="search-section">
+        <form class="weather-form" action="/weather" method="GET">
+            <div class="input-group">
+                <input type="text" name="city" placeholder="Enter city name..." required>
+                <button type="button" class="location-btn" onclick="askLocation()" title="Get Current Location">
+                    📍
+                </button>
+            </div>
+            <button type="submit" class="submit-btn">Check Weather</button>
+        </form>
+    </div>
+
+    <% if (error) { %>
+        <div class="error-box">
+            <p>⚠️ <%= error %></p>
+        </div>
+    <% } %>
+
+    <% if (weather) { %>
+        <div class="weather-card">
+            <div class="main-info">
+                <div class="location">
+                    <h2><%= weather.city %></h2>
+                    <p id="current-date"></p>
+                </div>
+                
+                <div class="temp-display">
+                    <img src="https://openweathermap.org/img/wn/<%= weather.icon %>@4x.png" alt="weather-icon">
+                    <div class="temp-value">
+                        <span class="degree"><%= Math.round(weather.temp) %></span><span class="unit">°C</span>
+                    </div>
+                </div>
+                
+                <p class="description"><%= weather.description %></p>
+            </div>
+
+            <div class="weather-stats">
+                <div class="stat">
+                    <span class="stat-icon">💧</span>
+                    <span>Humidity</span>
+                    <strong><%= weather.humidity %>%</strong>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">🌬️</span>
+                    <span>Condition</span>
+                    <strong><%= weather.description.split(' ')[0] %></strong>
+                </div>
+            </div>
+        </div>
+
+        <% if (forecast && forecast.length > 0) { %>
+            <h3 class="section-title">Next 4 Days</h3>
+            <div class="forecast-container">
+                <% forecast.forEach(day => { %>
+                    <div class="forecast-card">
+                        <p class="forecast-day"><%= day.date %></p>
+                        <img src="https://openweathermap.org/img/wn/<%= day.icon %>.png" alt="icon">
+                        <p class="forecast-temp"><%= Math.round(day.temp) %>°C</p>
+                        <p class="forecast-desc"><%= day.description %></p>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+    <% } %>
+</div>
+
+<script>
+    // Format Today's Date
+    const dateOptions = { weekday: 'long', month: 'short', day: 'numeric' };
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+
+    // Geolocation Logic
+    function askLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    window.location.href = `/weather?lat=${lat}&lon=${lon}`;
+                },
+                (error) => {
+                    alert("Location access denied. Please search by city name.");
+                }
+            );
+        } else {
+            alert("Geolocation is not supported by your browser.");
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= district.district %> Price Graphs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: white;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h2 {
+      margin-bottom: 30px;
+    }
+
+    .chart-container {
+      width: 95%;
+      max-width: 1000px;
+      margin: 40px auto;
+      background: rgba(255,255,255,0.08);
+      padding: 20px;
+      border-radius: 15px;
+      backdrop-filter: blur(8px);
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 400px !important;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2><%= district.district %> - Price Trends (2022–2025)</h2>
+
+<div class="chart-container">
+  <canvas id="cropChart"></canvas>
+</div>
+
+<div class="chart-container">
+  <canvas id="vegetableChart"></canvas>
+</div>
+
+<div class="chart-container">
+  <canvas id="fruitChart"></canvas>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const years = ["2022", "2023", "2024", "2025"];
+  const districtData = <%- JSON.stringify(district || {}) %>;
+
+  if (!districtData) {
+    console.error("District data missing");
+    return;
+  }
+
+  // ✅ Added divideBy parameter
+  function createChart(canvasId, items, titleText, unitLabel, divideBy = 1) {
+
+    if (!items || items.length === 0) return;
+
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: years,
+        datasets: items.map(item => ({
+          label: item.name,
+          data: years.map(y => {
+            const originalPrice = item.prices?.[y] || 0;
+            return originalPrice / divideBy;  // ✅ Division happens here
+          }),
+          borderWidth: 2,
+          fill: false,
+          tension: 0.3
+        }))
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "top",
+            labels: { color: "white" }
+          },
+          title: {
+            display: true,
+            text: titleText,
+            color: "white",
+            font: { size: 18 }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ": ₹ "
+                  + context.parsed.y.toLocaleString(undefined, { 
+                    minimumFractionDigits: 2, 
+                    maximumFractionDigits: 2 
+                  })
+                  + " " + unitLabel;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: "white" }
+          },
+          y: {
+            ticks: {
+              color: "white",
+              callback: function(value) {
+                return "₹ " + Number(value).toLocaleString(undefined, { 
+                  minimumFractionDigits: 2, 
+                  maximumFractionDigits: 2 
+                }) + " " + unitLabel;
+              }
+            },
+            title: {
+              display: true,
+              text: "Price (₹ " + unitLabel + ")",
+              color: "white"
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // 🌾 Crops = per 100kg (no division)
+  createChart("cropChart", districtData.crops, "Crop Prices", "/100kg", 1);
+
+  // 🥕 Vegetables = divide by 100 → per kg
+  createChart("vegetableChart", districtData.vegetables, "Vegetable Prices", "/kg", 100);
+
+  // 🍎 Fruits = divide by 100 → per kg
+  createChart("fruitChart", districtData.fruits, "Fruit Prices", "/kg", 100);
+
+});
+</script>
+
+</body>
+</html>
